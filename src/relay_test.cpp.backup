@@ -1,0 +1,66 @@
+// FILE BACKUP - Jika perlu kembali ke kode lama, rename ini ke main.cpp
+
+// =========================================================
+// TEST RELAY MANUAL - Gunakan jika pompa tidak menyala
+// =========================================================
+// 
+// Kode ini HANYA test GPIO19 dan relay, tanpa sensor
+// Tujuan: Memastikan relay berfungsi
+
+#include <Arduino.h>
+
+#define RELAY_PIN 19  // GPIO19
+
+void setup() {
+  Serial.begin(115200);
+  delay(1000);
+  
+  pinMode(RELAY_PIN, OUTPUT);
+  digitalWrite(RELAY_PIN, LOW);  // Default: OFF
+  
+  Serial.println("\n\n╔════════════════════════════════════════╗");
+  Serial.println("║        RELAY TEST - GPIO19             ║");
+  Serial.println("╚════════════════════════════════════════╝\n");
+  
+  Serial.println("Test GPIO19 - Relay Control");
+  Serial.println("Command: ON / OFF\n");
+}
+
+void loop() {
+  // Baca input dari Serial
+  if (Serial.available()) {
+    String cmd = Serial.readStringUntil('\n');
+    cmd.trim();
+    cmd.toUpperCase();
+    
+    if (cmd == "ON") {
+      digitalWrite(RELAY_PIN, HIGH);
+      Serial.println("\n✅ GPIO19 → HIGH");
+      Serial.println("   📍 Relay harus mengeluarkan suara 'KLIK'");
+      Serial.println("   📍 LED relay harus menyala (jika ada)\n");
+    }
+    else if (cmd == "OFF") {
+      digitalWrite(RELAY_PIN, LOW);
+      Serial.println("\n✅ GPIO19 → LOW");
+      Serial.println("   📍 Relay harus mengeluarkan suara 'KLIK'");
+      Serial.println("   📍 LED relay harus mati (jika ada)\n");
+    }
+    else if (cmd == "BLINK") {
+      Serial.println("\n⏳ Relay akan mengedip 5x...\n");
+      for (int i = 0; i < 5; i++) {
+        digitalWrite(RELAY_PIN, HIGH);
+        Serial.print("KLIK ON  ");
+        delay(500);
+        digitalWrite(RELAY_PIN, LOW);
+        Serial.println("KLIK OFF");
+        delay(500);
+      }
+      Serial.println("\n✅ Test selesai\n");
+    }
+    else {
+      Serial.println("❌ Command tidak dikenal");
+      Serial.println("   Try: ON, OFF, BLINK\n");
+    }
+  }
+  delay(100);
+}
